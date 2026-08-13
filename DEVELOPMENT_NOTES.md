@@ -1,0 +1,139 @@
+# Development Notes
+
+## Phase 0 Runtime Spike
+
+Status: approved
+
+Candidate runtime:
+
+- Python: 3.12
+- MLX-Audio: 0.4.8
+- Model: `mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit`
+- Model revision: `41d3337e8b7f2843a75841595fc14e4b9a7a4b96`
+- Model conversion runtime reported by its model card: MLX-Audio 0.3.0
+- Target text: `This is a flower.`
+- Target voice: `Ryan`
+- Target language: `English`
+
+The spike must confirm MLX GPU execution, produce a valid mono PCM-16 WAV, and
+pass manual listening before implementation proceeds to the CLI.
+
+Validated host:
+
+- Architecture: Apple Silicon (`arm64`)
+- Hardware identifier: `Mac16,10`
+- Memory: 24 GB
+- macOS: 27.0, build 26A5406e
+
+Resolved runtime from `uv.lock`:
+
+- Python: 3.12.13
+- MLX-Audio: 0.4.8
+- MLX: 0.32.0
+- Hugging Face Hub: 1.27.0
+- Transformers: 5.15.0
+- NumPy: 2.5.2
+
+First run measurements:
+
+- Snapshot size: 3,080,145,143 bytes
+- Snapshot download: 599.45 seconds, unauthenticated Hugging Face request
+- Model load: 3.47 seconds
+- Generation: 3.43 seconds
+- Generated duration: 1.20 seconds
+- Generation real-time factor: 2.86
+- Peak MLX memory: 4.18 GB
+
+Cached run with `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`:
+
+- Snapshot resolution: 0.01 seconds
+- Model load: 1.92 seconds
+- Generation: 1.43 seconds
+- Generated duration: 1.60 seconds
+- Generation real-time factor: 0.90
+- Peak MLX memory: 4.41 GB
+
+The output passed programmatic validation and macOS `afinfo` inspection as a
+mono, 24 kHz, signed 16-bit PCM WAV. Generation used `Device(gpu, 0)` and no
+PyTorch dependency or fallback was installed.
+
+The cached run proves offline behavior at the Hugging Face and Transformers
+software layers. A later acceptance test must also run with the machine's
+network interface disabled.
+
+Known runtime observation:
+
+- Transformers prints a warning while constructing the Qwen tokenizer because
+  the model type is `qwen3_tts` and no Transformers model class is selected.
+  MLX-Audio then loads its own speech tokenizer successfully. This warning did
+  not prevent generation, but normal CLI output will need to suppress or route
+  it to stderr.
+
+Manual listening result:
+
+```text
+afplay flower.wav
+```
+
+The generated file was approved after listening. Phase 1 CLI implementation was
+allowed to proceed.
+
+## Phase 1 CLI
+
+Status: complete
+
+Implemented:
+
+- packaged `utter` console command and `python -m utter`
+- `utter --help` and `utter --version`
+- `utter voices` and stable JSON voice output
+- exact preset voice validation
+- canonical ISO language-code validation
+- local-only Qwen CustomVoice synthesis
+- optional style instructions
+- explicit WAV destination and overwrite protection
+- atomic mono PCM-16 WAV publication
+- concise stable errors and exit categories
+- JSON-only stdout discipline
+
+The production CLI path generated and validated a real Ryan sample from the
+installed snapshot with offline runtime flags. The automated suite contains 22
+tests that do not load the real model.
+
+## Phase 2 Model Management
+
+Status: complete
+
+Implemented:
+
+- `utter models pull` with pinned repository and immutable revision
+- `utter models status` with human and stable JSON output
+- deterministic Utter-owned final, partial, metadata, and lock paths
+- resumable Hugging Face downloads into a partial snapshot
+- exact required-file size and model configuration validation
+- exclusive pull locks and shared synthesis/status locks
+- atomic snapshot publication and ready metadata writes
+- idempotent adoption of the valid Phase 0 snapshot
+- synthesis refusal unless files and matching metadata are ready
+- installed, complete, ready, disk usage, runtime version, and issue reporting
+
+The existing 3.08 GB Phase 0 snapshot was adopted without another transfer.
+Before adoption, status correctly reported `complete: true`, `ready: false`, and
+missing metadata. After `utter models pull`, status reported ready with no
+issues. A subsequent real synthesis completed with offline runtime flags.
+
+The automated suite now contains 32 tests, including interrupted download,
+incomplete snapshot, adoption, ready-state, and model command JSON cases.
+
+## Phase 3 Integration Input
+
+Status: stdin complete
+
+Implemented:
+
+- `utter speak --stdin`
+- strict UTF-8 decoding from the raw stdin stream
+- rejection of positional text combined with `--stdin`
+- empty and whitespace-only stdin rejection
+- preservation of Unicode and internal/newline content passed to synthesis
+- JSON-safe invalid UTF-8 errors

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "utter"
+version = "0.1.0"
+description = "Local text-to-speech CLI for Apple Silicon"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "click>=8.3,<9",
+    "huggingface-hub>=1.0",
+    "mlx-audio==0.4.8",
+    "numpy>=1.26.4",
+]
+
+[project.scripts]
+utter = "utter.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4,<9",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
