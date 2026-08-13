@@ -27,6 +27,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = [
     "integration: subprocess or real-runtime integration coverage",
     "model: requires the installed Qwen model and performs real synthesis",

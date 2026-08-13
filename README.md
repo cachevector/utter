@@ -55,6 +55,15 @@ UTTER_RUN_DOWNLOAD_TEST=1 uv run pytest -m download
 The fresh-download test can take a long time and consume approximately 3.1 GB,
 so it is never enabled by the normal suite.
 
+Generate the fixed multi-voice listening corpus with:
+
+```console
+uv run python scripts/quality_review.py --force
+```
+
+See `QUALITY_REVIEW.md` for the playback order, listening criteria, and review
+worksheet. Generated audio is stored under ignored `artifacts/quality-review/`.
+
 ## Install The Model
 
 ```console

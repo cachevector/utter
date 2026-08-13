@@ -190,3 +190,32 @@ Integration testing also exposed and fixed a console wrapper defect where Click
 returned an internal nonzero exit code under `standalone_mode=False`. The
 wrapper now propagates returned codes, and missing-model JSON failures exit 3 as
 documented.
+
+## Phase 4 Golden Audio Corpus
+
+Status: approved
+
+The committed corpus contains 13 cases:
+
+- all ten prompts required by the specification
+- Ryan, Aiden, Vivian, and Serena coverage
+- identical Aiden baseline and warm/reassuring style-control prompts
+- a native Japanese Ono_Anna case
+
+The quality runner loads the model once, generates each selected case, writes
+WAVs atomically, reopens and validates them, and records duration, generation
+time, RTF, peak amplitude, RMS, and clipping count in a review manifest.
+
+Measured generation on the target Mac:
+
+- 13 of 13 cases generated successfully
+- total generation time: 48.48 seconds
+- sample format: mono, 24 kHz, PCM-16 for every file
+- clipping-threshold samples: zero for every case
+- longest case: 28.56-second Ryan robustness paragraph
+- generated artifact set: approximately 3.3 MB
+
+Generated files are under `artifacts/quality-review/` and ignored by Git. The
+complete set was manually reviewed and approved on August 14, 2026 with no
+reported listening issues. Per-case numeric scores were not assigned. The
+worksheet remains in `QUALITY_REVIEW.md` for future regression reviews.

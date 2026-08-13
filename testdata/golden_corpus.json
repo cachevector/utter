@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "description": "Utter MVP manual listening and regression corpus",
+  "cases": [
+    {
+      "id": "flower-ryan",
+      "category": "canonical",
+      "text": "This is a flower.",
+      "voice": "Ryan",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "download-aiden",
+      "category": "application",
+      "text": "Your download has completed successfully.",
+      "voice": "Aiden",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "forecast-vivian",
+      "category": "numbers",
+      "text": "Tomorrow's forecast is sunny with a high of twenty-eight degrees.",
+      "voice": "Vivian",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "timer-serena",
+      "category": "application",
+      "text": "Your timer has five minutes remaining.",
+      "voice": "Serena",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "welcome-ryan",
+      "category": "punctuation",
+      "text": "Welcome back. Here's what you missed.",
+      "voice": "Ryan",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "pangram-aiden",
+      "category": "pronunciation",
+      "text": "The quick brown fox jumps over the lazy dog.",
+      "voice": "Aiden",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "number-sequence-vivian",
+      "category": "numbers",
+      "text": "Numbers: one, ten, one hundred, one thousand, and twenty-four point five.",
+      "voice": "Vivian",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "punctuation-serena",
+      "category": "punctuation",
+      "text": "Punctuation matters, doesn't it? Yes, it does.",
+      "voice": "Serena",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "settings-ryan",
+      "category": "application",
+      "text": "Please open Settings, choose Privacy, and enable microphone access.",
+      "voice": "Ryan",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "long-paragraph-ryan",
+      "category": "robustness",
+      "text": "Before leaving for the station, Maya checked the weather, charged her phone, and placed the tickets inside the front pocket of her bag. The morning streets were quiet, but the bakery on the corner was already open, filling the air with the smell of warm bread. She had enough time to buy coffee, review the day's schedule, and send a message to her brother. When the bus arrived, she found a window seat, watched the city wake up, and listened carefully for the announcement of her stop.",
+      "voice": "Ryan",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "style-neutral-aiden",
+      "category": "style-baseline",
+      "text": "Welcome back. Everything is ready for you.",
+      "voice": "Aiden",
+      "language": "en",
+      "style": null
+    },
+    {
+      "id": "style-warm-aiden",
+      "category": "style-instruction",
+      "text": "Welcome back. Everything is ready for you.",
+      "voice": "Aiden",
+      "language": "en",
+      "style": "Speak calmly and warmly, with a reassuring tone."
+    },
+    {
+      "id": "japanese-ono-anna",
+      "category": "non-english",
+      "text": "こんにちは。今日はとても良い天気ですね。",
+      "voice": "Ono_Anna",
+      "language": "ja",
+      "style": null
+    }
+  ]
+}
