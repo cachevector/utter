@@ -154,3 +154,39 @@ A real subprocess received SIGINT during model loading. It exited 130, printed
 `Interrupted` to stderr, emitted nothing to stdout, and left no destination or
 hidden temporary WAV. The automated suite includes wrapper exit-code and
 post-temporary-file cleanup regression tests.
+
+## Phase 4 Integration Tests
+
+Status: passed
+
+Test gates:
+
+- normal `uv run pytest`: fast unit, CLI, model-state, missing-model subprocess,
+  and output tests; no model load or download
+- `UTTER_RUN_MODEL_TESTS=1 uv run pytest -m model`: real adapter synthesis and
+  full CLI synthesis with socket network calls blocked
+- `UTTER_RUN_DOWNLOAD_TEST=1 uv run pytest -m download`: fresh pinned snapshot
+  download into isolated Utter and Hugging Face caches
+
+The real CLI integration test validates exit code, JSON-only stdout, output
+metadata, WAV readability, mono channel count, PCM-16 width, 24 kHz sample rate,
+nonzero duration, finite samples, and non-silent audio. The missing-model test
+uses an isolated home, requires exit 3, and verifies that `speak` creates no
+Hugging Face cache or output file.
+
+Measured validation:
+
+- fast suite: 40 passed, 3 explicitly gated tests skipped
+- installed-model suite: 2 passed in 11.07 seconds
+- fresh-download suite: 1 passed in 435.25 seconds
+
+The installed-model subprocess started with DNS lookup and socket connection
+functions blocked and still completed synthesis. The fresh-download test used
+isolated home and Hugging Face directories, downloaded the immutable revision,
+published a ready snapshot, left no partial directory, and confirmed ready
+status from a second process.
+
+Integration testing also exposed and fixed a console wrapper defect where Click
+returned an internal nonzero exit code under `standalone_mode=False`. The
+wrapper now propagates returned codes, and missing-model JSON failures exit 3 as
+documented.

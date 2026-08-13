@@ -229,7 +229,9 @@ def speak_command(
 def main() -> None:
     """Run the CLI and preserve the conventional Ctrl+C exit code."""
     try:
-        cli(standalone_mode=False)
+        exit_code = cli(standalone_mode=False)
+        if isinstance(exit_code, int) and exit_code != 0:
+            raise SystemExit(exit_code)
     except click.exceptions.Exit as error:
         raise SystemExit(error.exit_code) from None
     except click.ClickException as error:

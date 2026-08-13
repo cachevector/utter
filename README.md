@@ -37,6 +37,24 @@ uv run pytest
 
 The dependency graph is pinned in `uv.lock`.
 
+The default test run does not load or download the model. Run the installed
+real-model integration tests explicitly:
+
+```console
+UTTER_RUN_MODEL_TESTS=1 uv run pytest -m model
+```
+
+These tests exercise both the Python adapter and the packaged CLI, block socket
+network calls during synthesis, and validate the generated WAV. To validate a
+completely fresh multi-gigabyte download in isolated caches:
+
+```console
+UTTER_RUN_DOWNLOAD_TEST=1 uv run pytest -m download
+```
+
+The fresh-download test can take a long time and consume approximately 3.1 GB,
+so it is never enabled by the normal suite.
+
 ## Install The Model
 
 ```console

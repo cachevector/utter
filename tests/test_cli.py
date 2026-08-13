@@ -281,3 +281,12 @@ def test_console_wrapper_maps_abort_to_exit_130(monkeypatch, capsys) -> None:
 
     assert exit_info.value.code == 130
     assert capsys.readouterr().err == "Interrupted\n"
+
+
+def test_console_wrapper_propagates_returned_click_exit_code(monkeypatch) -> None:
+    monkeypatch.setattr("utter.cli.cli", lambda *args, **kwargs: 3)
+
+    with pytest.raises(SystemExit) as exit_info:
+        main()
+
+    assert exit_info.value.code == 3
