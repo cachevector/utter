@@ -137,3 +137,20 @@ Implemented:
 - empty and whitespace-only stdin rejection
 - preservation of Unicode and internal/newline content passed to synthesis
 - JSON-safe invalid UTF-8 errors
+
+## Phase 3 Interrupt Handling
+
+Status: complete
+
+Implemented and verified:
+
+- a console wrapper that maps Click aborts and `KeyboardInterrupt` to exit 130
+- the same behavior through the `utter` entry point and `python -m utter`
+- shared model-lock release through context-manager cleanup
+- temporary WAV removal when interrupted before atomic publication
+- no partial final destination after interrupted model loading or synthesis
+
+A real subprocess received SIGINT during model loading. It exited 130, printed
+`Interrupted` to stderr, emitted nothing to stdout, and left no destination or
+hidden temporary WAV. The automated suite includes wrapper exit-code and
+post-temporary-file cleanup regression tests.

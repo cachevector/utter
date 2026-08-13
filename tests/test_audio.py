@@ -73,3 +73,21 @@ def test_dangling_symlink_counts_as_existing_output(tmp_path: Path) -> None:
     os.symlink(tmp_path / "missing-target", output)
     with pytest.raises(OutputExistsError):
         prepare_output_path(output, force=False)
+
+
+def test_interrupt_during_wav_write_removes_temporary_file(
+    tmp_path: Path, monkeypatch
+) -> None:
+    output = tmp_path / "speech.wav"
+    waveform = np.ones(100, dtype=np.float32) * 0.25
+
+    def interrupt_validation(*args, **kwargs) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("utter.audio._validate_written_wav", interrupt_validation)
+
+    with pytest.raises(KeyboardInterrupt):
+        write_wav_atomic(output, waveform, 24_000, force=False)
+
+    assert not output.exists()
+    assert not list(tmp_path.glob(".*.tmp"))

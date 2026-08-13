@@ -65,7 +65,7 @@ def _run(operation: Callable[[], T], json_output: bool) -> T:
 
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
 @click.version_option(__version__, prog_name="utter")
-def main() -> None:
+def cli() -> None:
     """Generate speech locally on Apple Silicon."""
 
 
@@ -97,7 +97,7 @@ def _emit_model_status(status: ModelStatus) -> None:
             click.echo(f"- {issue}")
 
 
-@main.group("models")
+@cli.group("models")
 def models_group() -> None:
     """Install and inspect the pinned speech model."""
 
@@ -135,7 +135,7 @@ def models_pull_command(json_output: bool) -> None:
         _emit_model_status(status)
 
 
-@main.command("voices")
+@cli.command("voices")
 @click.option("json_output", "--json", is_flag=True, help="Emit stable JSON output.")
 def voices_command(json_output: bool) -> None:
     """List built-in Qwen CustomVoice speakers."""
@@ -163,7 +163,7 @@ def voices_command(json_output: bool) -> None:
         click.echo(f"{voice.id:<12} {voice.language:<10} {voice.notes}")
 
 
-@main.command("speak")
+@cli.command("speak")
 @click.argument("text", required=False)
 @click.option("voice", "--voice", default=DEFAULT_VOICE, show_default=True)
 @click.option("output", "--output", "-o", type=click.Path(path_type=Path), required=True)
@@ -226,9 +226,19 @@ def speak_command(
         click.echo(f"Output: {response['output']}")
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Run the CLI and preserve the conventional Ctrl+C exit code."""
     try:
-        main()
-    except KeyboardInterrupt:
+        cli(standalone_mode=False)
+    except click.exceptions.Exit as error:
+        raise SystemExit(error.exit_code) from None
+    except click.ClickException as error:
+        error.show()
+        raise SystemExit(error.exit_code) from None
+    except (click.Abort, KeyboardInterrupt):
         click.echo("Interrupted", err=True)
-        sys.exit(130)
+        raise SystemExit(130) from None
+
+
+if __name__ == "__main__":
+    main()

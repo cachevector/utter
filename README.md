@@ -114,6 +114,10 @@ error.
 Use `--force` to atomically replace an existing destination. Without it, Utter
 refuses to overwrite files.
 
+Pressing Ctrl+C during model loading or synthesis exits with status 130. Utter
+does not publish a partial destination, and any temporary WAV created before an
+interruption is removed.
+
 Supported language codes are `en`, `zh`, `ja`, `ko`, `de`, `fr`, `ru`, `pt`,
 `es`, and `it`. The default is `en`.
 

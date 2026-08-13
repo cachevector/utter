@@ -4,11 +4,13 @@ import json
 import wave
 from pathlib import Path
 
+import click
 import numpy as np
+import pytest
 from click.testing import CliRunner
 
 from utter import __version__
-from utter.cli import main
+from utter.cli import cli, main
 from utter.errors import SynthesisError
 from utter.model_store import ModelStatus
 from utter.types import AudioResult
@@ -16,8 +18,8 @@ from utter.types import AudioResult
 
 def test_help_and_version() -> None:
     runner = CliRunner()
-    help_result = runner.invoke(main, ["--help"])
-    version_result = runner.invoke(main, ["--version"])
+    help_result = runner.invoke(cli, ["--help"])
+    version_result = runner.invoke(cli, ["--version"])
 
     assert help_result.exit_code == 0
     assert "speak" in help_result.output
@@ -27,7 +29,7 @@ def test_help_and_version() -> None:
 
 
 def test_voices_json_is_machine_readable() -> None:
-    result = CliRunner().invoke(main, ["voices", "--json"])
+    result = CliRunner().invoke(cli, ["voices", "--json"])
 
     assert result.exit_code == 0
     payload = json.loads(result.stdout)
@@ -37,7 +39,7 @@ def test_voices_json_is_machine_readable() -> None:
 
 def test_invalid_voice_returns_stable_json_error(tmp_path: Path) -> None:
     result = CliRunner().invoke(
-        main,
+        cli,
         ["speak", "Hello", "--voice", "ryan", "-o", str(tmp_path / "out.wav"), "--json"],
     )
 
@@ -51,7 +53,7 @@ def test_invalid_voice_returns_stable_json_error(tmp_path: Path) -> None:
 
 def test_invalid_language_fails_before_model_load(tmp_path: Path) -> None:
     result = CliRunner().invoke(
-        main,
+        cli,
         ["speak", "Hello", "--language", "EN", "-o", str(tmp_path / "out.wav")],
     )
 
@@ -62,7 +64,7 @@ def test_invalid_language_fails_before_model_load(tmp_path: Path) -> None:
 
 def test_empty_text_is_rejected(tmp_path: Path) -> None:
     result = CliRunner().invoke(
-        main, ["speak", "   ", "-o", str(tmp_path / "out.wav")]
+        cli, ["speak", "   ", "-o", str(tmp_path / "out.wav")]
     )
 
     assert result.exit_code == 2
@@ -81,7 +83,7 @@ def test_stdin_and_positional_text_conflict_before_reading(
 
     monkeypatch.setattr("utter.cli._read_stdin_text", fail_if_read)
     result = CliRunner().invoke(
-        main,
+        cli,
         ["speak", "Hello", "--stdin", "-o", str(tmp_path / "out.wav")],
     )
 
@@ -92,7 +94,7 @@ def test_stdin_and_positional_text_conflict_before_reading(
 
 def test_empty_stdin_is_rejected(tmp_path: Path) -> None:
     result = CliRunner().invoke(
-        main,
+        cli,
         ["speak", "--stdin", "-o", str(tmp_path / "out.wav")],
         input=" \n\t",
     )
@@ -103,7 +105,7 @@ def test_empty_stdin_is_rejected(tmp_path: Path) -> None:
 
 def test_invalid_utf8_stdin_is_rejected(tmp_path: Path) -> None:
     result = CliRunner().invoke(
-        main,
+        cli,
         ["speak", "--stdin", "-o", str(tmp_path / "out.wav"), "--json"],
         input=b"\xff\xfe",
     )
@@ -127,7 +129,7 @@ def test_stdin_preserves_unicode_and_newlines(tmp_path: Path, monkeypatch) -> No
 
     monkeypatch.setattr("utter.cli.synthesize", fake_synthesize)
     result = CliRunner().invoke(
-        main,
+        cli,
         ["speak", "--stdin", "--language", "ja", "-o", str(output)],
         input=input_text,
     )
@@ -147,7 +149,7 @@ def test_existing_output_fails_before_model_load(tmp_path: Path, monkeypatch) ->
         called = True
 
     monkeypatch.setattr("utter.cli.synthesize", fake_synthesize)
-    result = CliRunner().invoke(main, ["speak", "Hello", "-o", str(output)])
+    result = CliRunner().invoke(cli, ["speak", "Hello", "-o", str(output)])
 
     assert result.exit_code == 6
     assert not called
@@ -164,7 +166,7 @@ def test_speak_writes_wav_and_json_only_to_stdout(tmp_path: Path, monkeypatch) -
 
     monkeypatch.setattr("utter.cli.synthesize", fake_synthesize)
     result = CliRunner().invoke(
-        main,
+        cli,
         [
             "speak",
             "Hello",
@@ -204,7 +206,7 @@ def test_synthesis_error_does_not_leave_output(tmp_path: Path, monkeypatch) -> N
 
     monkeypatch.setattr("utter.cli.synthesize", fake_synthesize)
     result = CliRunner().invoke(
-        main, ["speak", "Hello", "-o", str(output), "--json"]
+        cli, ["speak", "Hello", "-o", str(output), "--json"]
     )
 
     assert result.exit_code == 5
@@ -218,7 +220,7 @@ def test_unexpected_error_is_concise(tmp_path: Path, monkeypatch) -> None:
 
     monkeypatch.setattr("utter.cli.synthesize", fake_synthesize)
     result = CliRunner().invoke(
-        main, ["speak", "Hello", "-o", str(tmp_path / "out.wav")]
+        cli, ["speak", "Hello", "-o", str(tmp_path / "out.wav")]
     )
 
     assert result.exit_code == 1
@@ -248,7 +250,7 @@ def model_status(*, ready: bool) -> ModelStatus:
 def test_models_status_json(monkeypatch) -> None:
     monkeypatch.setattr("utter.cli.get_model_status", lambda: model_status(ready=False))
 
-    result = CliRunner().invoke(main, ["models", "status", "--json"])
+    result = CliRunner().invoke(cli, ["models", "status", "--json"])
 
     assert result.exit_code == 0
     payload = json.loads(result.stdout)
@@ -259,10 +261,23 @@ def test_models_status_json(monkeypatch) -> None:
 def test_models_pull_json(monkeypatch) -> None:
     monkeypatch.setattr("utter.cli.pull_model", lambda: model_status(ready=True))
 
-    result = CliRunner().invoke(main, ["models", "pull", "--json"])
+    result = CliRunner().invoke(cli, ["models", "pull", "--json"])
 
     assert result.exit_code == 0
     payload = json.loads(result.stdout)
     assert payload["success"] is True
     assert payload["model"]["ready"] is True
     assert "Resolving pinned model" in result.stderr
+
+
+def test_console_wrapper_maps_abort_to_exit_130(monkeypatch, capsys) -> None:
+    def interrupted_cli(*args, **kwargs):
+        raise click.Abort()
+
+    monkeypatch.setattr("utter.cli.cli", interrupted_cli)
+
+    with pytest.raises(SystemExit) as exit_info:
+        main()
+
+    assert exit_info.value.code == 130
+    assert capsys.readouterr().err == "Interrupted\n"
