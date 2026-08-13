@@ -22,7 +22,8 @@ afplay flower.wav
 - Python 3.12
 - `uv`
 - Approximately 3.1 GB for the pinned model snapshot
-- Approximately 4-5 GB of MLX memory during synthesis
+- Approximately 4.3-7.8 GB of measured MLX allocation during synthesis,
+  depending on generated length
 
 Intel Macs, Linux, Windows, CUDA, cloud synthesis, voice cloning, and streaming
 are not supported.
@@ -63,6 +64,15 @@ uv run python scripts/quality_review.py --force
 
 See `QUALITY_REVIEW.md` for the playback order, listening criteria, and review
 worksheet. Generated audio is stored under ignored `artifacts/quality-review/`.
+
+Run the target-machine performance benchmark with:
+
+```console
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+  uv run python scripts/benchmark_m4.py
+```
+
+Measured M4 results are recorded in `BENCHMARK_M4.md`.
 
 ## Install The Model
 
@@ -171,5 +181,6 @@ progress, warnings, and errors are written to stderr.
 ## License
 
 Utter is licensed under the MIT License. The pinned Qwen model is identified as
-Apache-2.0, and MLX-Audio and MLX are MIT-licensed. Exact third-party notices
-will be finalized before distribution.
+Apache-2.0, and MLX-Audio and MLX are MIT-licensed. Exact pinned artifact and
+runtime notices are recorded in `THIRD_PARTY_NOTICES.md`, which is included in
+built wheels and source distributions.

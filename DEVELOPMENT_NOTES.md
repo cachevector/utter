@@ -219,3 +219,64 @@ Generated files are under `artifacts/quality-review/` and ignored by Git. The
 complete set was manually reviewed and approved on August 14, 2026 with no
 reported listening issues. Per-case numeric scores were not assigned. The
 worksheet remains in `QUALITY_REVIEW.md` for future regression reviews.
+
+## Phase 4 M4 Benchmark
+
+Status: passed
+
+`scripts/benchmark_m4.py` was run on the target 10-core Apple M4 Mac mini with
+24 GB RAM. Full results and reproduction instructions are in
+`BENCHMARK_M4.md`.
+
+Summary:
+
+- cold local model load: 2.524 seconds
+- model storage: 3,080,145,143 bytes
+- all four warm generation cases had RTF below 1.0
+- warm RTF range: 0.749-0.889
+- highest observed MLX allocation: 7.719 GB for the long paragraph
+- one-shot short CLI: 5.584 seconds total, RTF 2.053
+
+The benchmark supports retaining the one-shot process architecture for MVP.
+
+## Phase 5 License And Packaging Review
+
+Status: passed for the current `uv` package distribution
+
+Verified against the pinned model cards, upstream repositories, locked wheel
+metadata, installed license files, and `uv tree`:
+
+- Qwen base model and pinned MLX conversion: Apache-2.0 metadata
+- MLX-Audio 0.4.8: MIT
+- MLX, MLX-Metal 0.32.0 and MLX-LM 0.31.3: MIT
+- Hugging Face Hub and Transformers: Apache-2.0
+- tokenizers, safetensors, and SentencePiece: Apache-2.0
+- Click: BSD-3-Clause
+- miniaudio and python-sounddevice: MIT
+- NumPy and SciPy: BSD-3-Clause with bundled component notices
+
+`THIRD_PARTY_NOTICES.md` records the exact versions, artifact revision,
+licenses, sources, and standalone-bundle caveat. Package metadata now declares
+MIT, project URLs, and both license files. `uv build` produced a wheel and source
+distribution containing `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+
+## MVP Acceptance
+
+Status: complete
+
+All acceptance criteria in `utter-spec.txt` are satisfied on the target M4:
+
+- explicit pinned model pull and ready status
+- stable voice listing and real Ryan synthesis
+- valid, intelligible, selected-voice WAV output
+- offline synthesis after installation
+- clean invalid voice/language handling
+- overwrite protection and atomic publication
+- no partial output after failures or interruption
+- stdin and stable JSON modes
+- fast, integration, fresh-download, and real-model tests
+- target M4 benchmark
+- approved Ryan, Aiden, Vivian, Serena, style, long-text, and Japanese reviews
+- no GUI, server, database, cloning, or unrelated architecture added
+
+Post-MVP roadmap items remain intentionally unimplemented.

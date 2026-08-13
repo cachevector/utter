@@ -6,7 +6,18 @@ build-backend = "setuptools.build_meta"
 name = "utter"
 version = "0.1.0"
 description = "Local text-to-speech CLI for Apple Silicon"
+readme = "README.md"
+authors = [{ name = "Aftaab Siddiqui" }]
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12,<3.13"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: MacOS :: MacOS X",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
 dependencies = [
     "click>=8.3,<9",
     "huggingface-hub>=1.0",
@@ -16,6 +27,11 @@ dependencies = [
 
 [project.scripts]
 utter = "utter.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/maskedsyntax/utter"
+Repository = "https://github.com/maskedsyntax/utter"
+Issues = "https://github.com/maskedsyntax/utter/issues"
 
 [dependency-groups]
 dev = [
