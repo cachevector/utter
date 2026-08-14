@@ -280,3 +280,27 @@ All acceptance criteria in `utter-spec.txt` are satisfied on the target M4:
 - no GUI, server, database, cloning, or unrelated architecture added
 
 Post-MVP roadmap items remain intentionally unimplemented.
+
+## CLI-First Agent Integration
+
+Status: implemented
+
+- publishable distribution renamed from the occupied PyPI name `utter` to
+  `utter-mlx`
+- `utter` executable, `utter` Python imports, JSON schemas, and cache paths are
+  unchanged
+- user-scoped `uv tool` installation documented for cross-project use
+- portable `AGENTS.md` instructions added
+- Python and Node subprocess integrations added without project-local MLX
+  dependencies
+- MCP documented as an optional future stdio adapter, not a second synthesis
+  implementation
+
+Validation:
+
+- built distribution artifact: `utter_mlx-0.1.0-py3-none-any.whl`
+- installed the wheel into isolated `UV_TOOL_DIR` and `UV_TOOL_BIN_DIR` paths
+- installation exposed exactly one executable named `utter`
+- invoked version, model status, and voice JSON commands outside the repository
+- reused the existing user-level model cache
+- generated and validated a real WAV under a separate consumer project path

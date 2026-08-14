@@ -3,7 +3,7 @@ requires = ["setuptools>=80"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "utter"
+name = "utter-mlx"
 version = "0.1.0"
 description = "Local text-to-speech CLI for Apple Silicon"
 readme = "README.md"

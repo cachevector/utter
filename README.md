@@ -16,6 +16,26 @@ uv run utter speak "This is a flower." --voice Ryan -o flower.wav
 afplay flower.wav
 ```
 
+## Install As A User Tool
+
+Install the CLI once to make `utter` available from any project:
+
+```console
+uv tool install --python 3.12 \
+  "utter-mlx @ git+https://github.com/maskedsyntax/utter.git@master"
+uv tool update-shell
+utter models pull
+```
+
+For reproducible installs, replace `master` with a release tag or commit SHA.
+The distribution is named `utter-mlx` because `utter` belongs to an unrelated
+project on PyPI; the executable and Python package remain `utter`.
+
+See `AGENT_INTEGRATION.md` for a copy-ready agent policy, exit-code contract,
+and Python/Node subprocess examples. Calling the global CLI with `--json` is the
+recommended integration for OpenCode, Claude Code, Cursor, VS Code, and other
+agents that can execute shell commands.
+
 ## Requirements
 
 - macOS on Apple Silicon
