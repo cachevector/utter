@@ -1,4 +1,8 @@
-# Utter
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cachevector/utter/master/docs/assets/utter-logo.svg" alt="Utter logo" width="96" />
+</p>
+
+<h1 align="center">Utter</h1>
 
 Utter is a local text-to-speech command-line tool for Apple Silicon Macs. It
 uses Qwen3-TTS CustomVoice through MLX-Audio and writes mono PCM-16 WAV files
