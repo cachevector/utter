@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Utter logo">
+  <style>@media (prefers-color-scheme: dark) { path { fill: #fafafa } }</style>
+  <path fill="#141417" fill-rule="evenodd" d="M5 39C5 12 43 10 43 36V73C43 94 65 94 65 73V50C65 31 78 19 97 19C112 19 120 17 126 10C119 40 97 30 97 53V73C97 132 5 134 5 73Z"/>
+</svg>
